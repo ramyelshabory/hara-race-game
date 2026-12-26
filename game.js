@@ -27,7 +27,6 @@ const phrases = [
   "اتجنب التصادم!"
 ];
 
-// إعداد المشهد
 function init() {
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0x87CEEB);
@@ -40,7 +39,6 @@ function init() {
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = true;
 
-  // إضاءة
   const light = new THREE.DirectionalLight(0xffffff, 1);
   light.position.set(10, 20, 10);
   light.castShadow = true;
@@ -60,7 +58,6 @@ function init() {
   animate();
 }
 
-// إنشاء الطريق والجوانب + بيوت وبلكونات
 function createEnvironment() {
   const road = new THREE.Mesh(
     new THREE.PlaneGeometry(14, 250),
@@ -141,7 +138,6 @@ function createSimplePerson(skinColor = 0xffccaa) {
   return group;
 }
 
-// إنشاء اللاعب حسب الاختيار + سائق + شكل أقرب للصور
 function createPlayer() {
   const colors = {
     tuktuk: selectedGender === 'boy' ? 0xff6600 : 0xff3399,
@@ -242,7 +238,6 @@ function createPlayer() {
   if (selectedVehicle === 'scooter') { maxSpeed = 0.38; acceleration = 0.011; turnSpeed = 0.05; }
 }
 
-// متسابقين AI مع أشكال أفضل
 function createCompetitors() {
   const positions = [-3.2, 3.2];
   positions.forEach((x, i) => {
@@ -267,7 +262,7 @@ function createCompetitors() {
     driver.position.y = 1.05;
     group.add(driver);
 
-    group.position.set(x, 0, -18 - i * 7);
+    group.position.set(x, 0, -25 - i * 10);
     group.userData.speed = 0.15 + Math.random() * 0.06;
     group.userData.radius = 1.1;
     scene.add(group);
@@ -322,8 +317,9 @@ function update() {
     }
   }
 
+  // حركة اللاعب (الأمام = -Z)
   player.position.x += Math.sin(player.rotation.y) * speed;
-  player.position.z += Math.cos(player.rotation.y) * speed;
+  player.position.z -= Math.cos(player.rotation.y) * speed;
 
   const roadHalfWidth = 4.5;
   if (Math.abs(player.position.x) > roadHalfWidth) {
@@ -332,16 +328,18 @@ function update() {
     showPhrase();
   }
 
+  // حركة المتسابقين (الأمام = -Z)
   competitors.forEach(c => {
-    c.position.z += c.userData.speed;
+    c.position.z -= c.userData.speed;
     c.position.x = Math.max(-4.0, Math.min(4.0, c.position.x));
   });
 
   handleCollisions();
 
-  const camOffset = new THREE.Vector3(0, 6, 12);
-  camera.position.lerp(player.position.clone().add(camOffset), 0.08);
-  camera.lookAt(player.position.x, player.position.y + 1.2, player.position.z);
+  // الكاميرا من الخلف تنظر للأمام (تشوف المتسابقين قدامك)
+  const camOffset = new THREE.Vector3(0, 4.5, 8);
+  camera.position.lerp(player.position.clone().add(camOffset), 0.1);
+  camera.lookAt(player.position.x, player.position.y + 1, player.position.z - 5);
 
   document.getElementById('hud').textContent = `السرعة: ${Math.round(speed * 100)} | المركز: 1`;
 }
