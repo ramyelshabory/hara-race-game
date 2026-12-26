@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>سباق الحارة - الهيكل الأساسي</title>
+  <style>
+    body { margin: 0; font-family: 'Segoe UI', Tahoma, sans-serif; background: #111; color: #fff; overflow: hidden; }
+    #ui { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,0.85); }
+    #game { display: none; width: 100%; height: 100%; }
+    button { padding: 12px 24px; margin: 8px; font-size: 18px; cursor: pointer; border: none; border-radius: 8px; background: #ff6600; color: white; }
+    button:hover { background: #ff8533; }
+    .options { display: flex; gap: 20px; margin: 20px; flex-wrap: wrap; justify-content: center; }
+    .option { background: #222; padding: 15px; border-radius: 12px; text-align: center; cursor: pointer; border: 3px solid transparent; min-width: 140px; }
+    .option.selected { border-color: #ff6600; }
+    #hud { position: absolute; top: 10px; right: 10px; z-index: 5; font-size: 20px; background: rgba(0,0,0,0.6); padding: 10px 15px; border-radius: 8px; }
+    #phrases { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 36px; font-weight: bold; color: #ffcc00; text-shadow: 2px 2px 4px #000; z-index: 5; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+  <div id="ui">
+    <h1>سباق الحارة 3D</h1>
+    <h3>اختار نوع المركبة</h3>
+    <div class="options" id="vehicleOptions">
+      <div class="option" data-vehicle="tuktuk">توك توك</div>
+      <div class="option" data-vehicle="bicycle">توسيكل (دراجة)</div>
+      <div class="option" data-vehicle="scooter">سكوتر</div>
+    </div>
+    <h3>اختار المتسابق</h3>
+    <div class="options" id="genderOptions">
+      <div class="option" data-gender="boy">ولد</div>
+      <div class="option" data-gender="girl">بنت</div>
+    </div>
+    <button id="startBtn">ابدأ السباق!</button>
+  </div>
+
+  <div id="game">
+    <div id="hud">السرعة: 0 | المركز: -</div>
+    <div id="phrases"></div>
+    <canvas id="canvas"></canvas>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
