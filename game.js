@@ -62,7 +62,6 @@ function init() {
 
 // إنشاء الطريق والجوانب + بيوت وبلكونات
 function createEnvironment() {
-  // أرضية الطريق (أوسع)
   const road = new THREE.Mesh(
     new THREE.PlaneGeometry(14, 250),
     new THREE.MeshStandardMaterial({ color: 0x2a2a2a })
@@ -71,7 +70,6 @@ function createEnvironment() {
   road.receiveShadow = true;
   scene.add(road);
 
-  // خطوط الطريق
   for (let i = -100; i < 100; i += 5) {
     const line = new THREE.Mesh(
       new THREE.BoxGeometry(0.25, 0.04, 2.5),
@@ -81,24 +79,20 @@ function createEnvironment() {
     scene.add(line);
   }
 
-  // بيوت على الجانبين مع بلكونات
   const buildingMat = new THREE.MeshStandardMaterial({ color: 0xc4a484 });
   const balconyMat = new THREE.MeshStandardMaterial({ color: 0x888888 });
   const windowMat = new THREE.MeshStandardMaterial({ color: 0x87ceeb, transparent: true, opacity: 0.7 });
 
   for (let side = -1; side <= 1; side += 2) {
     for (let z = -90; z < 90; z += 12) {
-      // جسم البيت
       const building = new THREE.Mesh(
         new THREE.BoxGeometry(6, 8, 10),
         buildingMat
       );
       building.position.set(side * 10, 4, z);
       building.castShadow = true;
-      building.receiveShadow = true;
       scene.add(building);
 
-      // بلكونة
       const balcony = new THREE.Mesh(
         new THREE.BoxGeometry(5.5, 0.3, 2),
         balconyMat
@@ -106,7 +100,6 @@ function createEnvironment() {
       balcony.position.set(side * 10, 5.5, z + side * 3);
       scene.add(balcony);
 
-      // ناس على البلكونة
       for (let p = 0; p < 2; p++) {
         const person = createSimplePerson(0xffccaa);
         person.position.set(side * 10 + (p - 0.5) * 1.5, 6.2, z + side * 3.2);
@@ -116,7 +109,6 @@ function createEnvironment() {
         window.balconyCrowd.push(person);
       }
 
-      // نوافذ بسيطة
       for (let w = 0; w < 3; w++) {
         const win = new THREE.Mesh(
           new THREE.PlaneGeometry(1.2, 1.5),
@@ -130,7 +122,6 @@ function createEnvironment() {
   }
 }
 
-// شخصية بسيطة (رأس + جسم)
 function createSimplePerson(skinColor = 0xffccaa) {
   const group = new THREE.Group();
   const body = new THREE.Mesh(
@@ -150,89 +141,140 @@ function createSimplePerson(skinColor = 0xffccaa) {
   return group;
 }
 
-// إنشاء اللاعب حسب الاختيار + سائق
+// إنشاء اللاعب حسب الاختيار + سائق + شكل أقرب للصور
 function createPlayer() {
   const colors = {
     tuktuk: selectedGender === 'boy' ? 0xff6600 : 0xff3399,
-    bicycle: 0x00aa00,
-    scooter: 0x0066ff
+    bicycle: 0xcc0000,
+    scooter: 0xffffff
   };
 
   player = new THREE.Group();
   player.position.set(0, 0, 0);
 
-  // جسم المركبة حسب النوع
-  let vehicleMesh;
   if (selectedVehicle === 'tuktuk') {
-    vehicleMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(1.8, 1.4, 2.8),
+    const body = new THREE.Mesh(
+      new THREE.BoxGeometry(1.6, 1.2, 2.4),
       new THREE.MeshStandardMaterial({ color: colors.tuktuk })
     );
-    vehicleMesh.position.y = 0.7;
-    // سقف التوك توك
+    body.position.y = 0.7;
+    player.add(body);
+
     const roof = new THREE.Mesh(
-      new THREE.BoxGeometry(1.9, 0.15, 2.4),
-      new THREE.MeshStandardMaterial({ color: 0x333333 })
+      new THREE.BoxGeometry(1.7, 0.12, 2.2),
+      new THREE.MeshStandardMaterial({ color: 0x222222 })
     );
-    roof.position.y = 1.5;
+    roof.position.y = 1.4;
     player.add(roof);
+
+    const wheelGeo = new THREE.CylinderGeometry(0.35, 0.35, 0.2, 16);
+    const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111111 });
+    const w1 = new THREE.Mesh(wheelGeo, wheelMat);
+    w1.rotation.z = Math.PI / 2;
+    w1.position.set(-0.7, 0.35, 0.8);
+    player.add(w1);
+    const w2 = w1.clone();
+    w2.position.x = 0.7;
+    player.add(w2);
+    const w3 = w1.clone();
+    w3.position.z = -0.8;
+    player.add(w3);
   } else if (selectedVehicle === 'bicycle') {
-    vehicleMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(0.4, 0.6, 1.8),
+    const frame = new THREE.Mesh(
+      new THREE.BoxGeometry(0.15, 0.5, 1.6),
       new THREE.MeshStandardMaterial({ color: colors.bicycle })
     );
-    vehicleMesh.position.y = 0.5;
+    frame.position.y = 0.6;
+    player.add(frame);
+
+    const wheelGeo = new THREE.CylinderGeometry(0.4, 0.4, 0.08, 20);
+    const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111111 });
+    const front = new THREE.Mesh(wheelGeo, wheelMat);
+    front.rotation.z = Math.PI / 2;
+    front.position.set(0, 0.4, 0.7);
+    player.add(front);
+    const back = front.clone();
+    back.position.z = -0.7;
+    player.add(back);
+
+    const handle = new THREE.Mesh(
+      new THREE.BoxGeometry(0.6, 0.05, 0.05),
+      new THREE.MeshStandardMaterial({ color: 0x333333 })
+    );
+    handle.position.set(0, 1.0, 0.6);
+    player.add(handle);
   } else {
-    vehicleMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(0.6, 0.7, 2.0),
+    const body = new THREE.Mesh(
+      new THREE.BoxGeometry(0.5, 0.6, 1.8),
       new THREE.MeshStandardMaterial({ color: colors.scooter })
     );
-    vehicleMesh.position.y = 0.55;
-  }
-  vehicleMesh.castShadow = true;
-  player.add(vehicleMesh);
+    body.position.y = 0.5;
+    player.add(body);
 
-  // السائق
+    const wheelGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.1, 16);
+    const wheelMat = new THREE.MeshStandardMaterial({ color: 0x222222 });
+    const front = new THREE.Mesh(wheelGeo, wheelMat);
+    front.rotation.z = Math.PI / 2;
+    front.position.set(0, 0.28, 0.7);
+    player.add(front);
+    const back = front.clone();
+    back.position.z = -0.7;
+    player.add(back);
+
+    const seat = new THREE.Mesh(
+      new THREE.BoxGeometry(0.4, 0.15, 0.6),
+      new THREE.MeshStandardMaterial({ color: 0x111111 })
+    );
+    seat.position.set(0, 0.85, -0.2);
+    player.add(seat);
+  }
+
   const driver = createSimplePerson(selectedGender === 'boy' ? 0xffccaa : 0xffaabb);
-  driver.position.y = selectedVehicle === 'tuktuk' ? 1.1 : 0.9;
-  driver.position.z = 0.2;
+  driver.position.y = selectedVehicle === 'tuktuk' ? 1.15 : 0.95;
+  driver.position.z = 0.1;
   player.add(driver);
 
-  player.userData.radius = selectedVehicle === 'tuktuk' ? 1.1 : 0.8;
+  player.userData.radius = selectedVehicle === 'tuktuk' ? 1.2 : 0.9;
   scene.add(player);
 
-  // إعدادات حسب المركبة
   if (selectedVehicle === 'tuktuk') { maxSpeed = 0.25; acceleration = 0.006; turnSpeed = 0.03; }
   if (selectedVehicle === 'bicycle') { maxSpeed = 0.32; acceleration = 0.009; turnSpeed = 0.045; }
   if (selectedVehicle === 'scooter') { maxSpeed = 0.38; acceleration = 0.011; turnSpeed = 0.05; }
 }
 
-// متسابقين AI مع سائقين
+// متسابقين AI مع أشكال أفضل
 function createCompetitors() {
-  const positions = [-3, 3];
+  const positions = [-3.2, 3.2];
   positions.forEach((x, i) => {
     const group = new THREE.Group();
-    const color = i === 0 ? 0xff4444 : 0x44ff44;
-    const vehicle = new THREE.Mesh(
-      new THREE.BoxGeometry(1.6, 1.3, 2.6),
+    const color = i === 0 ? 0xff5555 : 0x55ff55;
+
+    const body = new THREE.Mesh(
+      new THREE.BoxGeometry(1.5, 1.1, 2.3),
       new THREE.MeshStandardMaterial({ color })
     );
-    vehicle.position.y = 0.65;
-    group.add(vehicle);
+    body.position.y = 0.6;
+    group.add(body);
+
+    const roof = new THREE.Mesh(
+      new THREE.BoxGeometry(1.6, 0.1, 2.0),
+      new THREE.MeshStandardMaterial({ color: 0x333333 })
+    );
+    roof.position.y = 1.25;
+    group.add(roof);
 
     const driver = createSimplePerson();
-    driver.position.y = 1.0;
+    driver.position.y = 1.05;
     group.add(driver);
 
-    group.position.set(x, 0, -20 - i * 8);
-    group.userData.speed = 0.16 + Math.random() * 0.07;
-    group.userData.radius = 1.0;
+    group.position.set(x, 0, -18 - i * 7);
+    group.userData.speed = 0.15 + Math.random() * 0.06;
+    group.userData.radius = 1.1;
     scene.add(group);
     competitors.push(group);
   });
 }
 
-// الجمهور الواقف على الجنبين + تفاعل
 function createCrowd() {
   const crowdGroup = new THREE.Group();
   for (let i = 0; i < 60; i++) {
@@ -247,7 +289,6 @@ function createCrowd() {
   window.crowd = crowdGroup;
 }
 
-// عرض جملة حماسية
 function showPhrase() {
   const el = document.getElementById('phrases');
   el.textContent = phrases[Math.floor(Math.random() * phrases.length)];
@@ -255,17 +296,14 @@ function showPhrase() {
   setTimeout(() => el.style.opacity = 0, 1800);
 }
 
-// تحديث اللعبة
 function update() {
   if (!isRacing) return;
 
-  // التحكم
   if (keys['w'] || keys['arrowup']) speed = Math.min(speed + acceleration, maxSpeed);
   if (keys['s'] || keys['arrowdown']) speed = Math.max(speed - acceleration * 2, 0);
   if (keys['a'] || keys['arrowleft']) player.rotation.y += turnSpeed;
   if (keys['d'] || keys['arrowright']) player.rotation.y -= turnSpeed;
 
-  // الكلاكس + تفاعل الجمهور والبلكونات
   if (keys['h'] || keys[' ']) {
     showPhrase();
     if (window.crowd) {
@@ -284,12 +322,9 @@ function update() {
     }
   }
 
-  // حركة اللاعب
-  const oldPos = player.position.clone();
   player.position.x += Math.sin(player.rotation.y) * speed;
   player.position.z += Math.cos(player.rotation.y) * speed;
 
-  // حدود الطريق (الحيطان)
   const roadHalfWidth = 4.5;
   if (Math.abs(player.position.x) > roadHalfWidth) {
     player.position.x = Math.sign(player.position.x) * roadHalfWidth;
@@ -297,25 +332,20 @@ function update() {
     showPhrase();
   }
 
-  // حركة المتسابقين
   competitors.forEach(c => {
     c.position.z += c.userData.speed;
     c.position.x = Math.max(-4.0, Math.min(4.0, c.position.x));
   });
 
-  // فيزياء الاصطدامات بين اللاعب والمتسابقين
   handleCollisions();
 
-  // الكاميرا تتبع بشكل أفضل (تشوف التفاعل)
   const camOffset = new THREE.Vector3(0, 6, 12);
   camera.position.lerp(player.position.clone().add(camOffset), 0.08);
   camera.lookAt(player.position.x, player.position.y + 1.2, player.position.z);
 
-  // تحديث الـ HUD
   document.getElementById('hud').textContent = `السرعة: ${Math.round(speed * 100)} | المركز: 1`;
 }
 
-// نظام الاصطدامات (دوائر بسيطة في المستوى الأفقي)
 function handleCollisions() {
   const playerRadius = player.userData.radius || 1.1;
 
@@ -377,7 +407,6 @@ function onResize() {
   renderer.setSize(window.innerWidth, window.innerHeight);
 }
 
-// أزرار التحكم باللمس (موبايل)
 function setupTouchControls() {
   const controls = document.getElementById('controls');
   if (window.innerWidth <= 800 || 'ontouchstart' in window) {
@@ -404,7 +433,6 @@ function setupTouchControls() {
   bind('btnHorn', 'h');
 }
 
-// واجهة الاختيار
 document.querySelectorAll('#vehicleOptions .option').forEach(el => {
   el.onclick = () => {
     document.querySelectorAll('#vehicleOptions .option').forEach(o => o.classList.remove('selected'));
@@ -429,6 +457,5 @@ document.getElementById('startBtn').onclick = () => {
   showPhrase();
 };
 
-// اختيار افتراضي
 document.querySelector('[data-vehicle="tuktuk"]').classList.add('selected');
 document.querySelector('[data-gender="boy"]').classList.add('selected');
