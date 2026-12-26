@@ -56,6 +56,7 @@ function init() {
   window.addEventListener('keyup', (e) => keys[e.key.toLowerCase()] = false);
   window.addEventListener('resize', onResize);
 
+  setupTouchControls();
   animate();
 }
 
@@ -279,6 +280,34 @@ function onResize() {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+}
+
+// أزرار التحكم باللمس (موبايل)
+function setupTouchControls() {
+  const controls = document.getElementById('controls');
+  // إظهار الأزرار على الموبايل أو الشاشات الصغيرة
+  if (window.innerWidth <= 800 || 'ontouchstart' in window) {
+    controls.style.display = 'flex';
+  }
+
+  const bind = (id, key) => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    const press = (e) => { e.preventDefault(); keys[key] = true; };
+    const release = (e) => { e.preventDefault(); keys[key] = false; };
+    btn.addEventListener('touchstart', press, { passive: false });
+    btn.addEventListener('touchend', release, { passive: false });
+    btn.addEventListener('touchcancel', release, { passive: false });
+    btn.addEventListener('mousedown', press);
+    btn.addEventListener('mouseup', release);
+    btn.addEventListener('mouseleave', release);
+  };
+
+  bind('btnAccel', 'w');
+  bind('btnBrake', 's');
+  bind('btnLeft', 'a');
+  bind('btnRight', 'd');
+  bind('btnHorn', 'h');
 }
 
 // واجهة الاختيار
